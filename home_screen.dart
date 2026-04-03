@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 
 import 'location_service.dart';
-import 'totalpoint_screen.dart'; // 你的历史记录页面
+import 'totalpoint_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,7 +17,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final LocationService _locationService = LocationService();
-  final MapController _mapController = MapController(); // 用于平滑移动地图镜头
+  final MapController _mapController = MapController();
 
   Position? _currentPosition;
   String _currentAddress = "Fetching location data...";
@@ -25,7 +25,6 @@ class _HomeScreenState extends State<HomeScreen> {
   double _distanceToFair = 0.0;
   bool _isAtFair = false;
 
-  // 目标教育展的数据 (南方大学学院)
   final String fairName = "Education Fair @ Southern UC";
   final LatLng fairLocation = const LatLng(1.5342, 103.6811);
   final int fairPoints = 50;
@@ -51,7 +50,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      // 3秒超时，如果网页端卡住，直接跳转 catch 使用模拟定位
       Position? position = await _locationService.getCurrentLocation().timeout(
         const Duration(seconds: 3),
       );
@@ -71,7 +69,6 @@ class _HomeScreenState extends State<HomeScreen> {
           _isAtFair = distance <= fairRadius;
         });
 
-        // 获取到新位置，让地图镜头平滑移动到你这里
         _mapController.move(LatLng(position.latitude, position.longitude), 16.0);
       } else {
         _setMockLocation(); 
@@ -81,7 +78,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // 网页端测试专用：强制设置定位在南方大学学院
   void _setMockLocation() {
     setState(() {
       _currentPosition = Position(
@@ -132,16 +128,14 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Stack(
         children: [
-          // 第一层：全屏地图
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: fairLocation, // 默认看教育展中心
+              initialCenter: fairLocation,
               initialZoom: 16.0,
             ),
             children: [
               TileLayer(
-                // 使用 CartoDB 的地图源，加载快不卡顿
                 urlTemplate: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
                 subdomains: const ['a', 'b', 'c', 'd'],
                 userAgentPackageName: 'com.example.edufair',
@@ -149,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
               CircleLayer(
                 circles: [
                   CircleMarker(
-                    point: fairLocation, // 打卡圈画在教育展上
+                    point: fairLocation,
                     radius: fairRadius,
                     useRadiusInMeter: true, 
                     color: Colors.blue.withOpacity(0.15), 
@@ -160,15 +154,13 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               MarkerLayer(
                 markers: [
-                  // 教育展的标志 (红色的地标 Icon)
                   Marker(
                     point: fairLocation,
                     width: 40,
                     height: 40,
                     child: const Icon(Icons.school, color: Colors.red, size: 30),
                   ),
-                  
-                  // 用户的当前位置 (使用你提供的带白边的蓝点设计)
+
                   if (_currentPosition != null)
                     Marker(
                       point: LatLng(_currentPosition!.latitude, _currentPosition!.longitude),
@@ -202,7 +194,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
 
-          // 第二层：底部悬浮 UI 卡片
           Positioned(
             bottom: 30,
             left: 20,
@@ -252,20 +243,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 15),
 
-                  // Join Fair 按钮
                   SizedBox(
                     height: 45,
                     child: MaterialButton(
                       onPressed: _isAtFair ? _joinFair : null,
                       color: Colors.lightBlue,
-                      disabledColor: Colors.grey.shade400, // 距离太远时按钮变灰
+                      disabledColor: Colors.grey.shade400,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       child: const Text('Join Fair', style: TextStyle(color: Colors.white, fontSize: 16)),
                     ),
                   ),
                   const SizedBox(height: 10),
 
-                  // View History 按钮
                   SizedBox(
                     height: 45,
                     child: MaterialButton(
@@ -273,13 +262,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(builder: (context) => const TotalPointScreen()),
-                        ).then((_) => _loadTotalPoints()); // 从历史记录返回时刷新分数
+                        ).then((_) => _loadTotalPoints());
                       },
                       color: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
-                        side: const BorderSide(color: Colors.lightBlue), // 蓝色边框的按钮设计
+                        side: const BorderSide(color: Colors.lightBlue),
                       ),
                       child: const Text('View History', style: TextStyle(color: Colors.lightBlue, fontSize: 16)),
                     ),
